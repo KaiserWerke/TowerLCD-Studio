@@ -17,14 +17,14 @@ assert n not in {x[0] for x in visible_builtins([key])}
 assert n in {x[0] for x in visible_builtins([key],True)}
 assert pi.design_for(key,{})['preset_name']==n
 data={};pi.organize(data,[key],'Retro','Watch',True);assert pi.matches(n,key,data,'retro watch');pi.organize(data,[key],'Retro','Watch',False,True);assert not pi.matches(n,key,data,'watch')
-with tempfile.TemporaryDirectory() as tmp:
+with tempfile.TemporaryDirectory(prefix='towerlcd-99-') as tmp:
     root=Path(tmp);library=root/'library';library.mkdir()
     a=library/'a.gif';b=library/'b.gif';a.write_bytes(b'abc');b.write_bytes(b'abc');external=root/'outside.gif';external.write_bytes(b'abc');assert import_asset(library,external) in (a,b)
     cfg=dict(mode='Media + stats',media=str(a),layers=[dict(kind='Text',x=10,y=10,w=30,h=20,size=12)],fps=5,preset_key=key)
-    safe_json(root/'settings.json',cfg);j=rr.DraftJournal(root);j.start(cfg);cfg['layers'][0]['x']=99;assert j.poll(cfg)
+    safe_json(root/'settings.json',cfg);saved_settings=(root/'settings.json').read_bytes();j=rr.DraftJournal(root);j.start(cfg);cfg['layers'][0]['x']=99;assert j.poll(cfg)
     assert j.pending()['layers'][0]['x']==99
     ls=cfg['layers'];rr.restore_editor(cfg,j.pending());assert cfg['layers'] is ls
-    assert '99' not in (root/'settings.json').read_text();j.commit(cfg);assert j.pending() is None
+    assert (root/'settings.json').read_bytes()==saved_settings;j.commit(cfg);assert j.pending() is None
     pi.record_use(root,cfg);pi.record_use(root,cfg);assert pi.usage(root)[key]['count']==2
     result=audit(root,dict(media=str(library/'missing.gif')));assert len(result['duplicates'])==1 and str(b) in result['unreferenced'] and str(library/'missing.gif') in result['missing'];assert a.exists() and b.exists()
     layer=dict(cfg['layers'][0],lock_position=True,lock_size=True,lock_appearance=True);before=copy.deepcopy(layer);transform([layer],0,0,100,100,30);rr.update(layer,color='#ff0000',x=1,size=50);assert layer==before

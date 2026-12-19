@@ -201,7 +201,7 @@
     "tests/test_profile_hotfix.py": "ebe9a2972b37334d73ba7ba54bb3e42e16b56f29a9d437bac6a1f239577b8eec",
     "tests/test_protected_sensors.py": "4d9cedb1cb6fb47ff6029352330d6ae4aff3f60f6cee5b6b4bd9bd60828ca728",
     "tests/test_public_release.py": "722bede39ece005ad7e920e89f58587d2aebaac0a54e805682121dffb73f8b3e",
-    "tests/test_refine.py": "2cf0b06394240d040b8cd57e8d840b746a1826d8ab5c5a12fe8afcfbed9dd864",
+    "tests/test_refine.py": "48616838947b7a47dd98391ecea1dad5deb1224b77e8d255b4d682abbc7dc974",
     "tests/test_release_archive.py": "f2c487ae3e3b42bc287320be7493fb63d137f0aa1cf2fc3ca92f1963e0e1300f",
     "tests/test_save_new_preset.py": "e9df7cb40869c88b1371bae6a232770110f31f1e3755d6e89e3e4f73ba822a95",
     "tests/test_sensor_recovery.py": "7f00baaeaab4fece7f9bd9e8c28da163cf8a7a5e2a86f41441302d1abb375872",
