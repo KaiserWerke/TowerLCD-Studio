@@ -1,0 +1,68 @@
+name: Source checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow psutil numpy tzdata
+      - name: Portable tests
+        run: |
+          python release_audit.py
+          python tests/test_open_source.py
+          python tests/test_distribution.py
+          python tests/test_public_release.py
+          python tests/test_first_impression.py
+          python tests/test_save_new_preset.py
+          python tests/test_polish.py
+          python tests/test_refine.py
+          python tests/test_core_engine.py
+          python tests/test_assurance.py
+          python tests/test_protected_sensors.py
+          python tests/test_build_hook_guard.py
+          python tests/test_device_switch.py
+          python tests/test_private_release.py
+          python tests/test_release_archive.py
+        # This workflow never installs the application, opens physical HID or publishes artifacts.
+  qt-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements.txt numpy==2.5.5
+      - run: python tests/test_polish_ui.py
+      - run: python tests/test_setup_ui.py
+
+  package-preview:
+    # A manual run prepares local workflow artifacts only after both test jobs.
+    if: github.event_name == 'workflow_dispatch'
+    needs: [portable, qt-windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python public_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TowerLCD-online-setup-candidate
+          path: release-output/
+          if-no-files-found: error
+          retention-days: 14

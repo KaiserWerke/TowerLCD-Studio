@@ -1,0 +1,46 @@
+--- upstream/thermaltake_lcd.py
++++ TowerLCD/thermaltake_lcd.py
+@@ -8,6 +8,12 @@
+ Protocol behavior was independently validated against the GPL-3.0 `ttlcd`
+ project by bekindpleaserewind:
+ https://github.com/bekindpleaserewind/ttlcd
++
++Derived from Kraken LCD Studio 0.3.1 (Kraken LCD contributors).
++Upstream: https://github.com/krakenunbound/kraken-lcd-studio
++Modified by TowerLCD Studio, December 2026: bounded HID receive queue and
++nonblocking overflow handling. The underlying protocol is retained.
++See CREDITS.md and docs/kraken-transport.patch for provenance.
+ 
+ SPDX-License-Identifier: GPL-3.0-or-later
+ """
+@@ -64,12 +70,12 @@
+     def __init__(self, device: hid.HidDevice, payload_size: int):
+         self.device = device
+         self.payload_size = payload_size
+-        self.received: queue.Queue[list[int]] = queue.Queue()
++        self.received: queue.Queue[list[int]] = queue.Queue(maxsize=64)
+         self.report = None
+ 
+     def open(self) -> None:
+         self.device.open()
+-        self.device.set_raw_data_handler(self.received.put)
++        self.device.set_raw_data_handler(self._receive)
+         reports = self.device.find_output_reports()
+         if len(reports) != 1:
+             raise LcdError(
+@@ -80,6 +86,15 @@
+         expected = self.payload_size + 1  # leading HID report ID
+         if raw_size != expected:
+             raise LcdError(f"Expected HID report size {expected}, found {raw_size}")
++
++    def _receive(self,data):
++        # Unconsumed heartbeat replies must not grow RAM over days of playback.
++        try:self.received.put_nowait(data)
++        except queue.Full:
++            try:self.received.get_nowait()
++            except queue.Empty:pass
++            try:self.received.put_nowait(data)
++            except queue.Full:pass
+ 
+     def close(self) -> None:
+         try:
