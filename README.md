@@ -6,6 +6,8 @@ A free, open-source alternative to TT RGB Plus for the Thermaltake 3.9-inch LCD 
 
 TowerLCD Studio is a Windows application that gives you creative control over your PC's LCD screen. Design custom hardware monitoring dashboards, display images and animations, visualize music, or automatically switch between your favorite layouts depending on what you are doing on your computer.
 
+Featuring integrated hardware monitoring designed for AMD, NVIDIA and Intel hardware, without requiring the standalone LibreHardwareMonitor application or its web server.
+
 Designed for the Thermaltake 480 × 128 LCD and tested on the Tower 300. The same LCD accessory is also officially compatible with the Tower 250, Tower 600, Ceres 300, Ceres 330 and TR100. Community testing on those configurations is welcome.
 
 **v1.0.0-beta.1 — Public beta** · Windows 11 x64 · GPL-3.0-or-later
@@ -28,8 +30,10 @@ The goal is to provide an independent, flexible and visually expressive alternat
 - No subscriptions
 - No account required
 - Extensive dashboard customization
+- Integrated AMD, NVIDIA and Intel hardware monitoring
 - Automatic playback at Windows sign-in
-- Local hardware monitoring and music session integration
+- Local hardware monitoring without a required web server
+- Local music session integration
 - Community-driven development
 
 TowerLCD Studio is focused on LCD customization rather than replacing every RGB lighting or fan-control feature of TT RGB Plus.
@@ -67,7 +71,7 @@ When supported Windows music sessions are playing, Studio can display the track,
 
 Audio visualization reacts to actual local system audio when enabled, including customizable frequency bars, waveforms, circular spectrums and meters.
 
-Automatic music profiles can switch the LCD to a music-focused design when playback begins and restore the previous profile when playback ends.
+Automatic music profiles can switch the LCD to a music-focused design when playback begins and restore the appropriate profile when playback ends.
 
 No Spotify account integration or API subscription is required for Studio's local session reader.
 
@@ -111,9 +115,41 @@ Display supported live system information using customizable widgets and dashboa
 - System uptime
 - Frame rate and frame-time data through compatible external PresentMon CSV capture
 
-Sensor availability depends on your hardware, installed dependencies and permissions.
+#### AMD, NVIDIA and Intel compatibility
 
-Fan monitoring is read-only.
+TowerLCD Studio is designed to monitor multiple hardware vendors rather than relying exclusively on NVIDIA-specific monitoring tools.
+
+| Hardware family | Validation status |
+| --- | --- |
+| AMD Ryzen processors | Physically tested on Ryzen 5 7600 |
+| AMD Radeon graphics | Physically tested on Radeon RX 7600 XT |
+| Intel processors | Simulated sensor discovery tests passed |
+| NVIDIA GeForce graphics | Simulated sensor discovery tests passed |
+| Intel graphics | Simulated sensor discovery tests passed |
+
+Support for additional CPU and GPU models depends on the sensors exposed by the corresponding hardware, firmware, drivers and monitoring dependencies.
+
+Physical testing on additional hardware configurations is encouraged.
+
+#### Integrated hardware sensor reader
+
+TowerLCD Studio uses an integrated hardware monitoring reader based on LibreHardwareMonitorLib.
+
+Unlike configurations that require users to separately launch LibreHardwareMonitor and enable its remote web server, Studio's integrated reader collects supported hardware measurements locally through its protected sensor process.
+
+- No standalone LibreHardwareMonitor application required in integrated mode
+- No required HTTP monitoring server
+- No manual listening IP or port configuration
+- Automatic sensor discovery
+- Support for systems with multiple graphics adapters
+- Administrator-approved access for advanced hardware readings
+- Local, read-only hardware monitoring
+
+Some hardware configurations require additional permissions or optional drivers to access advanced CPU and GPU sensors.
+
+Missing readings may be unavailable depending on hardware support.
+
+Fan monitoring is read-only. TowerLCD Studio does not currently control fan speeds.
 
 ### Portrait orientation
 
@@ -213,6 +249,53 @@ Compatibility is expected when the LCD hardware and communication protocol match
 
 The same applies to the Tower 250, Ceres 300, Ceres 330 and TR100.
 
+### Does TowerLCD Studio support AMD Radeon GPUs?
+
+Yes. TowerLCD Studio includes integrated hardware monitoring designed to access supported AMD Radeon GPU sensors.
+
+The application has been physically tested with the AMD Radeon RX 7600 XT and AMD Ryzen 5 7600.
+
+Depending on hardware and driver support, Studio can display GPU temperature, utilization, frequency, power consumption and other available measurements.
+
+You do not need an NVIDIA graphics card to use TowerLCD Studio.
+
+### Does TowerLCD Studio support NVIDIA and Intel GPUs?
+
+TowerLCD Studio includes sensor discovery and monitoring designed for NVIDIA GeForce and Intel graphics, as well as AMD Radeon GPUs.
+
+NVIDIA and Intel sensor discovery have passed automated tests using simulated hardware readings.
+
+Additional physical hardware testing is required to establish compatibility across different models and configurations.
+
+### Can I monitor AMD GPU temperatures without running LibreHardwareMonitor separately?
+
+Yes, on supported configurations.
+
+TowerLCD Studio includes its own integrated sensor reader based on LibreHardwareMonitorLib.
+
+In integrated mode, users do not need to launch the standalone LibreHardwareMonitor application, enable its web server or manually configure an IP address.
+
+Advanced readings may still require administrator-approved sensor access or optional hardware drivers.
+
+### How is TowerLCD Studio different from Kraken LCD Studio?
+
+TowerLCD Studio builds upon the open-source LCD transport from Kraken LCD Studio, while developing its own broader customization and automation environment.
+
+Its additional functionality includes:
+
+- An extensive customizable preset library
+- A built-in dashboard designer
+- Integrated multi-vendor hardware monitoring
+- Music session integration and album artwork
+- Real-time system audio visualization
+- Individual game and application profiles
+- Time-based and temperature-based profile switching
+- Media library and editing tools
+- Portable custom presets
+- Automatic startup and recovery tools
+
+The original LCD transport and protocol research are credited in the project's licensing and acknowledgement documentation.
+
 ### Why does my Thermaltake LCD freeze or show a static image after rebooting?
 
 A frozen LCD can result from software conflicts, startup problems, USB communication failures or hardware issues.
@@ -275,6 +358,16 @@ An integrated hardware reader is available for supported sensors, so running the
 
 Advanced hardware readings may require additional permissions or drivers, as explained in the installation documentation.
 
+### Does TowerLCD Studio expose my hardware readings over the network?
+
+The integrated hardware monitoring reader does not start a web server. It operates locally using read-only sensor snapshots.
+
+The optional legacy sensor provider reads data from a separately configured LibreHardwareMonitor server through the local loopback address.
+
+Studio does not manage the network exposure settings of separately installed third-party monitoring applications.
+
+See [PRIVACY.md](PRIVACY.md) for additional information.
+
 ### Does TowerLCD Studio need an internet connection?
 
 Internet access may be required during installation to obtain missing dependencies.
@@ -312,6 +405,8 @@ Feedback is especially welcome from owners of:
 - Thermaltake Ceres 330
 - Thermaltake TR100
 
+Testing from users with different AMD, NVIDIA and Intel hardware configurations is also encouraged.
+
 If you own the Thermaltake 3.9-inch LCD Screen Kit, please consider reporting your results, regardless of whether the application works successfully.
 
 Useful compatibility information includes:
@@ -325,7 +420,7 @@ Useful compatibility information includes:
 - Automatic startup behavior
 - Recovery after sleep or restart
 
-Community reports will help establish a verified hardware compatibility list and identify differences between LCD revisions.
+Community reports will help establish a verified hardware compatibility list and identify differences between LCD revisions and hardware sensor configurations.
 
 ## Report an issue or contribute
 
@@ -343,11 +438,33 @@ If you find Studio useful, consider starring the repository to help other Therma
 
 For maintainers, [GitHub release preparation](docs/github-release.md) describes generating and publishing the reviewed source installer ZIP. The private offline builder remains in source for local development only.
 
+## Technology and dependencies
+
+TowerLCD Studio incorporates established open-source technologies for its underlying functionality.
+
+| Technology | Purpose |
+| --- | --- |
+| Python | Application runtime |
+| PySide6 / Qt | Desktop interface |
+| Kraken LCD Studio transport | Native LCD communication |
+| LibreHardwareMonitorLib | Integrated hardware sensor reading |
+| FFmpeg | Media processing |
+| Pillow | Dashboard and image rendering |
+| NumPy | Numerical processing and audio visualization |
+| psutil | System and process monitoring |
+| PawnIO | Optional external hardware access driver |
+
+Dependency availability, installation requirements and hardware support vary by configuration.
+
+See [THIRD_PARTY.md](THIRD_PARTY.md) and [dependency versions](docs/dependency-versions.md) for detailed attribution, versions and licensing information.
+
 ## License and acknowledgement
 
 TowerLCD Studio is licensed under [GPL-3.0-or-later](LICENSE).
 
 The native LCD transport derives from [Kraken LCD Studio](https://github.com/krakenunbound/kraken-lcd-studio), with retained credit to [ttlcd](https://github.com/bekindpleaserewind/ttlcd) for protocol validation.
+
+Integrated hardware monitoring uses [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) through its library and the Studio sensor reader.
 
 See [CREDITS.md](CREDITS.md), [THIRD_PARTY.md](THIRD_PARTY.md), and [source provenance](docs/source-audit.md).
 
